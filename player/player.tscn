@@ -1,0 +1,129 @@
+[gd_scene format=3 uid="uid://brfp3cwt46rf2"]
+
+[ext_resource type="Script" uid="uid://d1fuiirdxt1ev" path="res://player/scripts/player_controller.gd" id="1_g1dw6"]
+[ext_resource type="Script" uid="uid://dxmqqixyaaloa" path="res://player/scripts/components/mouse_capture.gd" id="1_oul6g"]
+[ext_resource type="Script" uid="uid://3lvvyagjo762" path="res://player/scripts/camera_controller.gd" id="1_rkbax"]
+[ext_resource type="PackedScene" uid="uid://bcwkugn6v3oy7" path="res://addons/godot_state_charts/utilities/state_chart_debugger.tscn" id="2_2ieo8"]
+[ext_resource type="Script" uid="uid://ch43naj11a0jy" path="res://player/scripts/components/state_machine.gd" id="4_hg6s5"]
+[ext_resource type="Script" uid="uid://c0owny0c0elnx" path="res://player/scripts/states/idle_state.gd" id="5_2ieo8"]
+[ext_resource type="Script" uid="uid://couw105c3bde4" path="res://addons/godot_state_charts/state_chart.gd" id="5_8t03j"]
+[ext_resource type="Script" uid="uid://c1vp0ojjvaby1" path="res://addons/godot_state_charts/parallel_state.gd" id="6_2ieo8"]
+[ext_resource type="Script" uid="uid://jk2jm1g6q853" path="res://addons/godot_state_charts/compound_state.gd" id="7_ebec5"]
+[ext_resource type="Script" uid="uid://cytafq8i1y8qm" path="res://addons/godot_state_charts/atomic_state.gd" id="8_yllr7"]
+[ext_resource type="Script" uid="uid://cf1nsco3w0mf6" path="res://addons/godot_state_charts/transition.gd" id="9_kb6p2"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_g1dw6"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_g1dw6"]
+blend_mode = 3
+albedo_color = Color(0.42532834, 0.8319038, 0.9765784, 1)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_rkbax"]
+material = SubResource("StandardMaterial3D_g1dw6")
+
+[node name="Player" type="CharacterBody3D" unique_id=2100488118 node_paths=PackedStringArray("camera", "state_chart", "standing_collision")]
+collision_layer = 256
+script = ExtResource("1_g1dw6")
+camera = NodePath("CameraController")
+state_chart = NodePath("CameraController/StateChart")
+standing_collision = NodePath("StandingCollision")
+
+[node name="StateChartDebugger" parent="." unique_id=1823967425 instance=ExtResource("2_2ieo8")]
+anchors_preset = 0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_right = 292.0
+offset_bottom = 252.0
+grow_horizontal = 1
+grow_vertical = 1
+initial_node_to_watch = NodePath("../CameraController/StateChart")
+
+[node name="StandingCollision" type="CollisionShape3D" parent="." unique_id=806501194]
+shape = SubResource("CapsuleShape3D_g1dw6")
+
+[node name="PlaceHolderMesh" type="MeshInstance3D" parent="StandingCollision" unique_id=1971453530]
+mesh = SubResource("CapsuleMesh_rkbax")
+
+[node name="CameraController" type="Node3D" parent="." unique_id=492633398 node_paths=PackedStringArray("player_controller", "component_mouse_capture")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+script = ExtResource("1_rkbax")
+player_controller = NodePath("..")
+component_mouse_capture = NodePath("Components/MouseCapture")
+
+[node name="Camera3D" type="Camera3D" parent="CameraController" unique_id=2061839979]
+current = true
+fov = 100.0
+
+[node name="Components" type="Node" parent="CameraController" unique_id=1301537790]
+
+[node name="MouseCapture" type="Node" parent="CameraController/Components" unique_id=1556360169]
+script = ExtResource("1_oul6g")
+debug = true
+
+[node name="StateChart" type="Node" parent="CameraController" unique_id=1178627761]
+script = ExtResource("5_8t03j")
+metadata/_custom_type_script = "uid://couw105c3bde4"
+
+[node name="Root" type="Node" parent="CameraController/StateChart" unique_id=572925637]
+script = ExtResource("6_2ieo8")
+metadata/_custom_type_script = "uid://c1vp0ojjvaby1"
+
+[node name="Movement" type="Node" parent="CameraController/StateChart/Root" unique_id=660537926]
+script = ExtResource("7_ebec5")
+initial_state = NodePath("Grounded")
+metadata/_custom_type_script = "uid://jk2jm1g6q853"
+
+[node name="Grounded" type="Node" parent="CameraController/StateChart/Root/Movement" unique_id=1812024747]
+script = ExtResource("7_ebec5")
+initial_state = NodePath("Idle")
+metadata/_custom_type_script = "uid://jk2jm1g6q853"
+
+[node name="Idle" type="Node" parent="CameraController/StateChart/Root/Movement/Grounded" unique_id=1286595034]
+script = ExtResource("8_yllr7")
+metadata/_custom_type_script = "uid://cytafq8i1y8qm"
+
+[node name="OnMoving" type="Node" parent="CameraController/StateChart/Root/Movement/Grounded/Idle" unique_id=86889352]
+script = ExtResource("9_kb6p2")
+to = NodePath("../../Moving")
+event = &"onMoving"
+delay_in_seconds = "0.0"
+metadata/_custom_type_script = "uid://cf1nsco3w0mf6"
+
+[node name="Moving" type="Node" parent="CameraController/StateChart/Root/Movement/Grounded" unique_id=1948215741]
+script = ExtResource("7_ebec5")
+initial_state = NodePath("Walking")
+metadata/_custom_type_script = "uid://jk2jm1g6q853"
+
+[node name="Walking" type="Node" parent="CameraController/StateChart/Root/Movement/Grounded/Moving" unique_id=1580138330]
+script = ExtResource("8_yllr7")
+metadata/_custom_type_script = "uid://cytafq8i1y8qm"
+
+[node name="Sprinting" type="Node" parent="CameraController/StateChart/Root/Movement/Grounded/Moving" unique_id=117808072]
+script = ExtResource("8_yllr7")
+metadata/_custom_type_script = "uid://cytafq8i1y8qm"
+
+[node name="Airborne" type="Node" parent="CameraController/StateChart/Root/Movement" unique_id=1564876063]
+script = ExtResource("7_ebec5")
+metadata/_custom_type_script = "uid://jk2jm1g6q853"
+
+[node name="StateMachine" type="Node" parent="CameraController" unique_id=674423201 node_paths=PackedStringArray("player_controller")]
+unique_name_in_owner = true
+script = ExtResource("4_hg6s5")
+player_controller = NodePath("../..")
+
+[node name="MovementState" type="Node" parent="CameraController/StateMachine" unique_id=1125773080]
+
+[node name="GroundedState" type="Node" parent="CameraController/StateMachine/MovementState" unique_id=1017889295]
+
+[node name="IdleState" type="Node" parent="CameraController/StateMachine/MovementState/GroundedState" unique_id=202828924]
+script = ExtResource("5_2ieo8")
+
+[node name="MovingState" type="Node" parent="CameraController/StateMachine/MovementState/GroundedState" unique_id=454335189]
+
+[node name="WalkingState" type="Node" parent="CameraController/StateMachine/MovementState/GroundedState/MovingState" unique_id=1310245977]
+
+[node name="SprintingState" type="Node" parent="CameraController/StateMachine/MovementState/GroundedState/MovingState" unique_id=1485775102]
+
+[node name="AirborneState" type="Node" parent="CameraController/StateMachine/MovementState" unique_id=1593197427]
+
+[connection signal="state_processing" from="CameraController/StateChart/Root/Movement/Grounded/Idle" to="CameraController/StateMachine/MovementState/GroundedState/IdleState" method="_on_idle_state_processing"]

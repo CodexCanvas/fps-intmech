@@ -1,0 +1,80 @@
+[gd_scene format=3 uid="uid://dp5kx46pykxi1"]
+
+[ext_resource type="PackedScene" uid="uid://brfp3cwt46rf2" path="res://player/player.tscn" id="1_1ykrc"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_1ykrc"]
+
+[sub_resource type="Sky" id="Sky_ycx7s"]
+sky_material = SubResource("ProceduralSkyMaterial_1ykrc")
+
+[sub_resource type="Environment" id="Environment_htrvu"]
+background_mode = 2
+sky = SubResource("Sky_ycx7s")
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1ykrc"]
+size = Vector3(100, 1, 100)
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_qgtqi"]
+load_path = "res://.godot/imported/texture_05.png-dd02531c43432bad82833c93306980bb.s3tc.ctex"
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1ykrc"]
+albedo_texture = SubResource("CompressedTexture2D_qgtqi")
+uv1_triplanar = true
+uv1_world_triplanar = true
+
+[sub_resource type="BoxMesh" id="BoxMesh_ycx7s"]
+size = Vector3(100, 1, 100)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ycx7s"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_htrvu"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_htrvu"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_6lfjr"]
+
+[node name="PrototypeLevel" type="Node3D" unique_id=967809916]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=160416938]
+environment = SubResource("Environment_htrvu")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="WorldEnvironment" unique_id=106945537]
+transform = Transform3D(0.70710677, 0.49999997, -0.49999997, 0, 0.7071068, 0.7071068, 0.7071068, -0.5, 0.5, 0, 100, 0)
+shadow_enabled = true
+
+[node name="Player" parent="." unique_id=2100488118 instance=ExtResource("1_1ykrc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+
+[node name="Geometry" type="Node3D" parent="." unique_id=1281159174]
+
+[node name="Floor" type="StaticBody3D" parent="Geometry" unique_id=37306249]
+collision_mask = 256
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Geometry/Floor" unique_id=52542451]
+shape = SubResource("BoxShape3D_1ykrc")
+
+[node name="MeshInstance" type="MeshInstance3D" parent="Geometry/Floor/CollisionShape3D" unique_id=1292657980]
+material_override = SubResource("StandardMaterial3D_1ykrc")
+mesh = SubResource("BoxMesh_ycx7s")
+
+[node name="Center" type="StaticBody3D" parent="Geometry" unique_id=1572230045]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+collision_mask = 256
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Geometry/Center" unique_id=1691658756]
+shape = SubResource("BoxShape3D_ycx7s")
+
+[node name="MeshInstance" type="MeshInstance3D" parent="Geometry/Center/CollisionShape3D" unique_id=323476123]
+material_override = SubResource("StandardMaterial3D_1ykrc")
+mesh = SubResource("BoxMesh_htrvu")
+
+[node name="Building" type="StaticBody3D" parent="Geometry" unique_id=1074449651]
+transform = Transform3D(11, 0, 0, 0, 11, 0, 0, 0, 11, 0, 6, -10)
+collision_mask = 256
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Geometry/Building" unique_id=1309575557]
+shape = SubResource("BoxShape3D_htrvu")
+
+[node name="MeshInstance" type="MeshInstance3D" parent="Geometry/Building/CollisionShape3D" unique_id=1251955035]
+material_override = SubResource("StandardMaterial3D_1ykrc")
+mesh = SubResource("BoxMesh_6lfjr")
